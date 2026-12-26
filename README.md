@@ -24,13 +24,14 @@ Open [repair-readiness-demo.html](repair-readiness-demo.html) in a browser. Ther
 2. **Part:** run both checks on WP-3520. It is in stock but does not fit. Switch to WP-5017, run both checks again, and reserve it from Eastfield.
 3. **Technician:** assign Luis Ortega. The finish time becomes 12:45 PM. Ask the torque question to see the assistant decline to guess.
 4. **Shop board:** delay the part by 60 minutes. The finish slips to 1:45 PM. Switch to Westgate to bring it back to 12:50 PM.
-5. **Delivery plan:** review the pilot, measures and risks.
+5. **Architecture:** see how the parts connect. Select a green box to jump to that step.
+6. **Delivery plan:** review the pilot, measures and risks.
 
 "Fill in all steps" at the bottom of the page completes the setup for you.
 
 ## Architecture
 
-![Architecture diagram: users, platform modules, integration layer and existing systems](docs/architecture.svg)
+![Architecture diagram: people, platform modules, integration layer and existing systems](docs/architecture.svg)
 
 The full design is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
@@ -53,6 +54,7 @@ The demo is a single web page. It has no server, database, sign-in or live conne
 | File | Purpose |
 |---|---|
 | [repair-readiness-demo.html](repair-readiness-demo.html) | Clickable demo |
+| [Bangalore-Team-Proposal.pptx](Bangalore-Team-Proposal.pptx) | Slides proposing that the Bangalore team own this product, with speaker notes |
 | [Requirements.md](Requirements.md) | Product requirements |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Architecture and integration design |
 | [docs/architecture.svg](docs/architecture.svg) | Architecture diagram |

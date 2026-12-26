@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 714" role="img" aria-labelledby="ti de">
+<title id="ti">Repair Readiness architecture</title>
+<desc id="de">People use one platform made of six working modules plus planned shared services. A planned integration layer connects it to seven existing systems.</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#545d58"/></marker></defs>
+<style>text{font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif;fill:#1a1d1b}.T{font-size:25px;font-weight:700}.n{font-size:17px;font-weight:700}.h{font-size:15px;font-weight:600}.s{font-size:13.500px;fill:#545d58}.band{fill:#f6f8f7;stroke:#dfe5e1}.live{fill:#d9f1e4;stroke:#8fcfae}.plan{fill:#fff;stroke:#6f7a74;stroke-dasharray:5 4}.ext{fill:#fff;stroke:#cbd4cf}.ar{stroke:#545d58;stroke-width:1.800;fill:none}</style>
+<rect width="1240" height="714" fill="#fff"/>
+<text x="20" y="38" class="T" text-anchor="start">Repair Readiness architecture</text>
+<rect x="790.0" y="16" width="210.0" height="32" rx="8" class="live"/>
+<text x="895.0" y="37.0" class="h" text-anchor="middle">Works in the demo</text>
+<rect x="1010.0" y="16" width="210.0" height="32" rx="8" class="plan"/>
+<text x="1115.0" y="37.0" class="h" text-anchor="middle">Planned</text>
+<rect x="20" y="70" width="1200" height="84" rx="12" class="band"/>
+<text x="40" y="102" class="n" text-anchor="start">People</text>
+<text x="40" y="124" class="s" text-anchor="start">Role-based access</text>
+<rect x="230.0" y="90" width="232.0" height="44" rx="8" class="ext"/>
+<text x="346.0" y="117.0" class="h" text-anchor="middle">Store associate</text>
+<rect x="476.0" y="90" width="232.0" height="44" rx="8" class="ext"/>
+<text x="592.0" y="117.0" class="h" text-anchor="middle">Repair technician</text>
+<rect x="722.0" y="90" width="232.0" height="44" rx="8" class="ext"/>
+<text x="838.0" y="117.0" class="h" text-anchor="middle">Shop manager</text>
+<rect x="968.0" y="90" width="232.0" height="44" rx="8" class="ext"/>
+<text x="1084.0" y="117.0" class="h" text-anchor="middle">Operations manager</text>
+<path d="M715 156V186" class="ar" marker-end="url(#a)"/>
+<rect x="20" y="190" width="1200" height="240" rx="12" class="band"/>
+<text x="40" y="222" class="n" text-anchor="start">Platform</text>
+<text x="40" y="244" class="s" text-anchor="start">One web app and</text>
+<text x="40" y="263" class="s" text-anchor="start">one backend.</text>
+<text x="40" y="282" class="s" text-anchor="start">All rules live here.</text>
+<rect x="230.0" y="210" width="314.0" height="60" rx="8" class="live"/>
+<text x="387.0" y="235.0" class="h" text-anchor="middle">Vehicle and intake</text>
+<text x="387.0" y="255.0" class="s" text-anchor="middle">Engine, concern, diagnosis</text>
+<rect x="558.0" y="210" width="314.0" height="60" rx="8" class="live"/>
+<text x="715.0" y="235.0" class="h" text-anchor="middle">Fitment</text>
+<text x="715.0" y="255.0" class="s" text-anchor="middle">Catalog rules decide</text>
+<rect x="886.0" y="210" width="314.0" height="60" rx="8" class="live"/>
+<text x="1043.0" y="235.0" class="h" text-anchor="middle">Inventory and sourcing</text>
+<text x="1043.0" y="255.0" class="s" text-anchor="middle">Stock age, ranking, reservation</text>
+<rect x="230.0" y="282" width="314.0" height="60" rx="8" class="live"/>
+<text x="387.0" y="307.0" class="h" text-anchor="middle">Technician</text>
+<text x="387.0" y="327.0" class="s" text-anchor="middle">Skill, free time, recommendation</text>
+<rect x="558.0" y="282" width="314.0" height="60" rx="8" class="live"/>
+<text x="715.0" y="307.0" class="h" text-anchor="middle">Job orchestration</text>
+<text x="715.0" y="327.0" class="s" text-anchor="middle">Five checks, finish time, risk</text>
+<rect x="886.0" y="282" width="314.0" height="60" rx="8" class="live"/>
+<text x="1043.0" y="307.0" class="h" text-anchor="middle">Repair assistant</text>
+<text x="1043.0" y="327.0" class="s" text-anchor="middle">Approved articles, with source</text>
+<rect x="230.0" y="354" width="970.0" height="56" rx="8" class="plan"/>
+<text x="715.0" y="377.0" class="h" text-anchor="middle">Shared services and PostgreSQL</text>
+<text x="715.0" y="397.0" class="s" text-anchor="middle">Notifications, analytics, audit and stored data</text>
+<path d="M715 434V460" class="ar" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="20" y="464" width="1200" height="84" rx="12" class="band"/>
+<text x="40" y="496" class="n" text-anchor="start">Integration layer</text>
+<text x="40" y="518" class="s" text-anchor="start">Sample data until live</text>
+<rect x="230.0" y="484" width="970.0" height="44" rx="8" class="plan"/>
+<text x="715.0" y="511.0" class="h" text-anchor="middle">One adapter per system</text>
+<path d="M715 552V578" class="ar" marker-end="url(#a)" marker-start="url(#a)"/>
+<rect x="20" y="582" width="1200" height="112" rx="12" class="band"/>
+<text x="40" y="614" class="n" text-anchor="start">Existing systems</text>
+<text x="40" y="636" class="s" text-anchor="start">They stay the</text>
+<text x="40" y="655" class="s" text-anchor="start">systems of record</text>
+<rect x="230.0" y="602" width="130.0" height="72" rx="8" class="ext"/>
+<text x="295.0" y="633.0" class="h" text-anchor="middle">1. Point of sale</text>
+<text x="295.0" y="653.0" class="s" text-anchor="middle">Orders</text>
+<rect x="370.0" y="602" width="130.0" height="72" rx="8" class="ext"/>
+<text x="435.0" y="633.0" class="h" text-anchor="middle">2. Supply chain</text>
+<text x="435.0" y="653.0" class="s" text-anchor="middle">Stock, transfers</text>
+<rect x="510.0" y="602" width="130.0" height="72" rx="8" class="ext"/>
+<text x="575.0" y="633.0" class="h" text-anchor="middle">3. Labor data</text>
+<text x="575.0" y="653.0" class="s" text-anchor="middle">Hours, skills</text>
+<rect x="650.0" y="602" width="130.0" height="72" rx="8" class="ext"/>
+<text x="715.0" y="633.0" class="h" text-anchor="middle">4. Scheduling</text>
+<text x="715.0" y="653.0" class="s" text-anchor="middle">People, bays</text>
+<rect x="790.0" y="602" width="130.0" height="72" rx="8" class="ext"/>
+<text x="855.0" y="633.0" class="h" text-anchor="middle">5. Fitment</text>
+<text x="855.0" y="653.0" class="s" text-anchor="middle">Catalog, VIN</text>
+<rect x="930.0" y="602" width="130.0" height="72" rx="8" class="ext"/>
+<text x="995.0" y="633.0" class="h" text-anchor="middle">6. Payment</text>
+<text x="995.0" y="653.0" class="s" text-anchor="middle">Terminal</text>
+<rect x="1070.0" y="602" width="130.0" height="72" rx="8" class="ext"/>
+<text x="1135.0" y="633.0" class="h" text-anchor="middle">Guidance</text>
+<text x="1135.0" y="653.0" class="s" text-anchor="middle">Approved content</text>
+</svg>
