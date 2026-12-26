@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repair Readiness: concept demo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' aria-hidden='true'><circle cx='24' cy='24' r='23' fill='%23fff'/><path d='M24 7v5M24 36v5M7 24h5M36 24h5M12 12l3.500 3.500M32.500 32.500l3.500 3.500M36 12l-3.500 3.500M15.500 32.500L12 36' stroke='%23cd2029' stroke-width='5' stroke-linecap='round'/><circle cx='24' cy='24' r='13' fill='%23007a43'/><path d='M18 24.500l4.200 4.200L30.500 20' fill='none' stroke='%23fff' stroke-width='3.600' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+:root{
+  --bg:#f1f3f2; --panel:#fff; --ink:#1a1d1b; --muted:#545d58; --line:#d3d9d5;
+  --deep:#161a18; --deep2:#303733; --green:#007a43; --green-soft:#eaf1ed;
+  --ok:#00693a; --ok-soft:#d9f1e4; --warn:#8a5200; --warn-soft:#fdeccb; --bad:#b01b23; --bad-soft:#fbe1de;
+  --head:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",system-ui,sans-serif;
+  --body:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+h1,h2,h3,p{margin:0}
+h1{font:700 34px/1.15 var(--head);text-wrap:balance}
+h2{font:700 21px/1.25 var(--head)}
+h3{font:600 17px/1.3 var(--head)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #e39a11;outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.muted{color:var(--muted)} .small{font-size:14px} .num{font-variant-numeric:tabular-nums}
+
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.mast{background:#00804a;color:#fff}
+.mast .wrap{display:flex;align-items:center;gap:12px 26px;min-height:66px;flex-wrap:wrap}
+.mast .ctx{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.3}.mast .ctx b{display:block}
+.brand svg{width:42px;height:42px;flex:none}.brand small{display:block;font:400 13.5px var(--body)}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+h2 .ic{width:25px;height:25px;color:var(--green);margin-right:9px;vertical-align:-5px}
+.prob{position:relative}.prob>div:first-child{padding-left:62px;position:relative}
+.badge{position:absolute;left:0;top:2px;width:46px;height:46px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center}.badge .ic{width:26px;height:26px}
+td .ic{color:var(--green);margin-right:7px}
+.brand{display:flex;align-items:center;gap:12px;font:700 23px/1.15 var(--head);white-space:nowrap;margin-right:auto}
+nav{display:flex;gap:2px;flex-wrap:wrap;margin-left:-13px}nav .ic{margin-right:7px}
+nav button{border:0;background:none;padding:13px 13px 11px;border-bottom:3px solid transparent;color:var(--muted);font-size:15px;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-current=page]{color:var(--ink);border-color:var(--green);font-weight:600}
+.demo{font-size:13px;background:var(--warn-soft);color:var(--warn);padding:4px 10px;border-radius:4px;white-space:nowrap}
+
+.strip{background:var(--deep);color:#fff;position:sticky;top:0;z-index:5}
+.strip .wrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;padding-top:14px;padding-bottom:14px;align-items:center}
+.strip .lab{color:#c3ccc7;font-size:14px}
+.promise{font:600 34px/1.15 var(--head)}
+.promise.none{font-size:25px}
+.promise.late{color:#ffc65c}
+.gates{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;margin-bottom:10px;color:#c3ccc7}
+.gates span.on{color:#fff}
+.gates i{display:inline-block;width:11px;height:11px;border:2px solid #8d9a93;border-radius:50%;margin-right:6px}
+.gates .on i{background:#2fc47f;border-color:#2fc47f}
+.scroll{overflow-x:auto}
+.time{position:relative;height:54px;min-width:600px}
+.bar{position:absolute;left:0;right:0;top:0;height:30px;background:var(--deep2);border-radius:4px;overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;font-size:12.5px;line-height:30px;padding-left:6px;white-space:nowrap;overflow:hidden;border-right:2px solid var(--deep);transition:left .35s,width .35s}
+.s-done{background:#a9b5ae;color:#161a18}.s-part{background:#f0b13c;color:#33210a}.s-wait{background:repeating-linear-gradient(135deg,#4a544e 0 6px,#3a433e 6px 12px)}
+.s-fix{background:#18b56c;color:#06210f}.s-qc{background:#c9f0dc;color:#06210f}
+.tgt{position:absolute;top:-3px;height:36px;width:3px;background:#fff}
+.tick{position:absolute;top:35px;font-size:12.5px;color:#c3ccc7;transform:translateX(-50%);white-space:nowrap}
+.tick:first-of-type{transform:none}.tick.t{color:#fff;font-weight:600}
+
+main.wrap{padding-top:30px;padding-bottom:40px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px;flex-wrap:wrap}
+.top div{max-width:760px}.top p{margin-top:8px;color:var(--muted);font-size:17px}
+.grid{display:grid;gap:18px}
+.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.wide{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:22px;min-width:0}
+.panel>h2{margin-bottom:4px}.panel>h2+p{margin-bottom:14px;color:var(--muted)}
+.stack>*+*{margin-top:18px}
+.btn{border:1px solid var(--green);background:var(--green);color:#fff;border-radius:5px;padding:9px 16px;font-weight:600;font-size:15px}
+.btn:hover{background:#005f34}
+.btn.sec{background:#fff;color:var(--green)}.btn.sec:hover{background:var(--green-soft)}
+.btn:disabled{background:#e6eae8;border-color:var(--line);color:#5c6660;cursor:not-allowed}
+.btn.sm{padding:6px 12px;font-size:14px}
+.link{border:0;background:none;color:var(--green);text-decoration:underline;padding:4px 0;font-size:14px}
+.chip{display:inline-block;font-size:13.5px;font-weight:600;padding:2px 9px;border-radius:4px;background:#e6eae8;color:#3f4943;white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.warn{background:var(--warn-soft);color:var(--warn)}.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.note{padding:12px 15px;border-radius:5px;background:var(--green-soft);font-size:15px}
+.note.warn{background:var(--warn-soft);color:#5e3800}.note.ok{background:var(--ok-soft);color:#0f4a2c}.note.bad{background:var(--bad-soft);color:#7d1e16}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13.5px;color:var(--muted);padding:8px 12px 8px 0;border-bottom:1px solid var(--line)}
+td{padding:12px 12px 12px 0;border-bottom:1px solid #e3e8e5;vertical-align:top}
+tr:last-child td{border-bottom:0}td:last-child,th:last-child{padding-right:0}
+tr.best td{background:#f0f8f4}tr.best td:first-child,tr.mine td:first-child{box-shadow:inset 4px 0 var(--green);padding-left:14px}
+dl{display:grid;grid-template-columns:130px 1fr;gap:9px 12px;margin:0 0 18px}dt{color:var(--muted)}dd{margin:0;font-weight:600}
+.choice{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 16px}
+.choice button{border:1px solid #8f9b95;background:#fff;border-radius:5px;padding:9px 15px}
+.choice button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.end{margin-top:22px;display:flex;justify-content:flex-end;gap:12px}
+
+.hero{background:var(--deep);color:#fff;padding:54px 0 50px}
+.hero h1{font-size:46px;max-width:850px}.hero p{font-size:19px;color:#d6ddd9;max-width:720px;margin:16px 0 26px}
+.hero .btn{background:#cd2029;border-color:#cd2029;color:#fff;font-size:17px;padding:12px 22px}.hero .btn:hover{background:#a9151d}
+.prob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) 200px;gap:28px;align-items:center;padding:22px 0;border-bottom:1px solid var(--line)}
+.prob .btn{justify-self:start}.prob:last-child{border:0}.prob p{color:var(--muted);margin-top:4px}
+
+.tech{display:grid;grid-template-columns:1fr auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid #e3e8e5}
+.tech:last-of-type{border:0}.tech p{font-size:15px;color:var(--muted)}.tech .act{grid-row:span 2;align-self:center}
+.chat{display:flex;flex-direction:column;gap:12px;max-height:390px;overflow:auto;margin:14px 0;padding-right:4px}
+.q{align-self:flex-end;background:var(--deep);color:#fff;padding:9px 14px;border-radius:6px;max-width:85%;overflow-wrap:anywhere}
+.a{border:1px solid var(--line);border-radius:6px;padding:14px 16px}.a ul{margin:6px 0 0;padding-left:20px}
+.src{margin-top:10px;padding-top:9px;border-top:1px solid #e3e8e5;font-size:14px;color:var(--muted)}
+.ask{display:flex;gap:8px}.ask input{flex:1;min-width:0;border:1px solid #8f9b95;border-radius:5px;padding:9px 12px;background:#fff}
+.check{display:flex;gap:11px;padding:8px 0;align-items:flex-start}.check input{width:19px;height:19px;margin-top:3px;accent-color:var(--green);flex:none}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);background:var(--panel);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.kpis button{border:0;border-right:1px solid var(--line);background:none;text-align:left;padding:15px 20px}
+.kpis button:last-child{border:0}.kpis button:hover{background:#f2f8f5}.kpis button[aria-pressed=true]{background:var(--green-soft)}
+.kpis b{display:block;font:600 32px/1.1 var(--head)}
+.log{list-style:none;margin:0;padding:0;font-size:15px;max-height:320px;overflow:auto}.log li{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid #e3e8e5}.log li:last-child{border:0}
+.opt{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid #e3e8e5}.opt:last-child{border:0}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:4px solid var(--green)}
+.phases>div{padding:16px 22px 0 0}.phases>div+div{padding-left:22px;border-left:1px solid var(--line)}.phases p{margin-top:7px;font-size:15px}
+footer{font-size:14px;color:var(--muted);padding:0 0 30px}
+footer .wrap{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}footer p{flex:1;min-width:260px}
+@media(max-width:900px){
+ .strip{position:static}.strip .wrap,.two,.wide,.prob,.phases{grid-template-columns:minmax(0,1fr)}.prob{gap:12px}
+ .kpis{grid-template-columns:1fr 1fr}.kpis button:nth-child(2){border-right:0}
+ .phases>div+div{padding-left:0;border-left:0}
+ .hero h1{font-size:33px}h1{font-size:28px}.wrap{padding-left:16px;padding-right:16px}.panel .scroll table{min-width:620px}
+ nav button{padding:8px 9px}nav{margin-left:-9px}.mast .wrap{padding-top:10px;padding-bottom:10px}.mast .ctx{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mast"><div class="wrap">
+    <div class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff"/><path d="M24 7v5M24 36v5M7 24h5M36 24h5M12 12l3.500 3.500M32.500 32.500l3.500 3.500M36 12l-3.500 3.500M15.500 32.500L12 36" stroke="#cd2029" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="24" r="13" fill="#007a43"/><path d="M18 24.500l4.200 4.200L30.500 20" fill="none" stroke="#fff" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/></svg><div>Repair Readiness<small>Concept for O’Reilly Auto Parts</small></div></div>
+    <div class="ctx" id="ctxStore"></div><div class="ctx" id="ctxCar"></div>
+    <span class="demo">Concept demo, sample data</span>
+  </div></div>
+  <div class="wrap"><nav id="nav" aria-label="Demo steps"></nav></div>
+</header>
+<div id="strip"></div>
+<div id="view"></div>
+<footer><div class="wrap">
+  <p>Independent interview concept. Not an official O’Reilly Auto Parts product. Stores, people, part numbers, stock and fit rules are made up for this demo.</p>
+  <button class="link" data-act="fill">Fill in all steps</button>
+  <button class="link" data-act="reset">Reset demo</button>
+</div></footer>
+
+<script>
+/* ---------- Sample data (times are minutes after midnight) ---------- */
+const TARGET=780, OPEN=540, END=960, LABOR=120, QC=20, DIAG_DONE=590, FRESH=240;
+const VEH={year:2017,model:'Ford F-150'};
+const PARTS=[
+ {sku:'WP-5017',name:'Water pump, 5.0L V8',rule:{from:2015,to:2020,model:'Ford F-150',engine:'5.0L V8'}},
+ {sku:'WP-3520',name:'Water pump, 3.5L V6',rule:{from:2015,to:2020,model:'Ford F-150',engine:'3.5L V6'}},
+ {sku:'WP-5008',name:'Water pump, 5.0L V8 (earlier design)',rule:{from:2011,to:2014,model:'Ford F-150',engine:'5.0L V8'}},
+ {sku:'WP-9900',name:'Heavy-duty water pump',rule:null}
+];
+const LOCS={
+ maple:{name:'Maple Street (this store)',type:'store',kind:'Our store',miles:0,lead:5,how:'Pick from the shelf'},
+ east:{name:'Eastfield store',type:'store',kind:'Our store',miles:6.2,lead:35,how:'Store driver brings it'},
+ west:{name:'Westgate store',type:'store',kind:'Our store',miles:3.1,lead:25,how:'Store driver brings it'},
+ hill:{name:'Hilltop Auto Supply',type:'partner',kind:'Partner store',miles:4.5,lead:50,how:'We pick it up at their counter'},
+ dc:{name:'Regional distribution center',type:'dc',kind:'Distribution center',miles:48,lead:150,how:'Next truck'}
+};
+const STOCK={
+ 'WP-5017':{maple:[1,1,4],east:[2,0,12],west:[1,0,1560],hill:[2,0,30],dc:[14,3,60]},
+ 'WP-3520':{maple:[3,0,4],east:[1,0,12],west:[0,0,1560],hill:[1,0,30],dc:[9,2,60]},
+ 'WP-5008':{maple:[0,0,4],east:[0,0,12],west:[0,0,1560],hill:[1,0,30],dc:[4,0,60]},
+ 'WP-9900':{maple:[2,0,4],east:[1,0,12],west:[0,0,1560],hill:[0,0,30],dc:[6,0,60]}
+}; /* [on hand, reserved, minutes since last count] */
+const TECHS=[
+ {id:'luis',name:'Luis Ortega',level:2,free:590,rate:1,text:'Cooling systems level 2. First water pump on this engine.'},
+ {id:'dana',name:'Dana Whitlock',level:3,free:675,rate:.85,text:'Cooling systems level 3. Shop lead, on a brake job until 11:15 AM.'},
+ {id:'casey',name:'Casey Byrne',level:1,free:590,rate:1.3,text:'Cooling systems level 1. This job needs level 2.'}
+];
+const KB=[
+ {t:'Water pump replacement: before you start',s:'Section 1, Checks',d:'Nov 3, 2026',k:['check','before','replac','start','first','inspect','pump'],
+  b:['Confirm the leak source with a cooling system pressure test.','Inspect the drive belt, hoses and tensioner for wear.','Match the new pump to the old one before cleaning the mounting surface.']},
+ {t:'Cooling system safety',s:'Section 2, Hot systems',d:'Oct 18, 2026',safe:1,k:['safe','hot','cool','open','cap','burn','drain','radiator','pressure'],
+  b:['Do not open the cooling system while the engine is warm. Pressurized coolant can cause burns.','Wear eye protection and gloves.','Collect drained coolant in a marked container. Do not reuse it.']},
+ {t:'Water pump replacement: tools',s:'Section 3, Tool list',d:'Nov 3, 2026',k:['tool','equipment','need','wrench','tester'],
+  b:['Cooling system pressure tester','Belt tensioner tool','Torque wrench','Drain pan and gasket scraper']},
+ {t:'Water pump replacement: final checks',s:'Section 5, Quality check',d:'Nov 3, 2026',k:['after','finish','final','quality','bleed','air','done','verify','leak'],
+  b:['Refill and bleed trapped air using the approved service manual.','Run the engine to operating temperature and check for leaks.','Confirm the temperature gauge stays steady on a road test.']}
+];
+const CHECKS=['Engine is cool and pressure is released','New pump matched to the old pump','Belt, hoses and tensioner inspected','Bolts tightened to the service manual value','No leaks at operating temperature'];
+const JOBS=[
+ {id:1038,v:'2016 Jeep Wrangler',op:'Front shocks',st:'Quality check',who:'Casey Byrne',tgt:630,eta:615},
+ {id:1039,v:'2019 Honda CR-V',op:'Front brake pads',st:'In repair',who:'Dana Whitlock',tgt:705,eta:675},
+ {id:1040,v:'2015 Chevrolet Silverado',op:'Alternator',st:'Waiting for parts',who:'Unassigned',tgt:840,eta:875},
+ {id:1041,v:'2020 Toyota Camry',op:'No start, cause unknown',st:'Waiting for diagnosis',who:'Unassigned',tgt:810,eta:null}
+];
+const PAGES=[['home','Overview'],['intake','1. Vehicle'],['parts','2. Part'],['tech','3. Technician'],['board','4. Shop board'],['plan','Delivery plan']];
+
+/* ---------- State ---------- */
+let S;
+const fresh=()=>({pick:'WP-3520',ckStock:false,ckFit:false,src:'all',engine:null,diag:false,loc:null,tech:null,called:false,delay:null,told:false,checks:CHECKS.map(()=>false),done:false,esc:false,filter:null,chat:[],
+  log:[[560,'Job 1042 created from the service counter']]});
+S=fresh();
+let page='home';
+
+/* ---------- Rules ---------- */
+const clock=m=>{const h=Math.floor(m/60),n=String(Math.round(m%60)).padStart(2,'0');return `${(h+11)%12+1}:${n} ${h<12?'AM':'PM'}`};
+const dur=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return [h?h+' hr':'',r?r+' min':''].filter(Boolean).join(' ')||'0 min'};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const now=()=>S.done?eta():S.delay?605:S.diag?DIAG_DONE:560;
+const log=t=>S.log.unshift([now(),t]);
+
+function fit(p){
+  const r=p.rule;
+  if(!r) return {c:'none',label:'No fit data',why:'No catalog rule exists for this part, so the system does not guess.'};
+  if(r.model!==VEH.model) return {c:'bad',label:'Does not fit',why:'Made for a different model.'};
+  if(VEH.year<r.from||VEH.year>r.to) return {c:'bad',label:'Does not fit',why:`Fits ${r.from} to ${r.to}. This truck is a ${VEH.year}.`};
+  if(!S.engine) return {c:'warn',label:'Verify first',why:`Year and model match. Needs the ${r.engine}, and the engine is not confirmed.`};
+  if(r.engine!==S.engine) return {c:'bad',label:'Does not fit',why:`Needs the ${r.engine}. This truck has the ${S.engine}.`};
+  return {c:'ok',label:'Fits',why:`Year, model and engine all match the ${r.from} to ${r.to} rule.`};
+}
+const part=()=>PARTS.find(p=>fit(p).c==='ok');
+const lead=l=>LOCS[l].lead+(S.delay===l?60:0);
+const arrive=l=>(S.delay&&S.delay!==l?605:DIAG_DONE)+lead(l);
+function sources(sku=part()?.sku){
+  if(!sku) return [];
+  return Object.keys(LOCS).map(l=>{
+    const [on,res,age0]=STOCK[sku][l], age=l==='west'&&S.called?0:age0, atp=Math.max(0,on-res);
+    return {l,on,res,age,atp,stale:age>FRESH,at:arrive(l)};
+  }).sort((a,b)=>(b.atp>0)-(a.atp>0)||a.stale-b.stale||a.at-b.at);
+}
+function plan(l=S.loc,t=S.tech){
+  if(!l||!t) return null;
+  const k=TECHS.find(x=>x.id===t), at=arrive(l), start=Math.max(at,k.free), end=start+Math.round(LABOR*k.rate);
+  return {at,start,end,eta:end+QC};
+}
+const eta=()=>{const p=plan();return p?p.eta:null};
+const gates=()=>[['Vehicle',!!S.engine],['Diagnosis',S.diag],['Part fits',!!S.loc||(S.ckFit&&part()?.sku===S.pick)],['Stock reserved',!!S.loc],['Technician',!!S.tech]];
+const ready=()=>gates().every(g=>g[1]);
+const late=()=>ready()&&eta()>TARGET;
+
+/* ---------- Icons (drawn for this demo) ---------- */
+const ICON={
+ home:'<path d="M3 11l9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6"/>',
+ truck:'<path d="M2 16V7h11v9M13 10h4.500l3.500 3.500V16h-2M2 16h2.500M9.500 16H14"/><circle cx="7" cy="17" r="2.300"/><circle cx="16.500" cy="17" r="2.300"/>',
+ part:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.500"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/>',
+ wrench:'<path d="M20.500 7.200a5 5 0 0 1-6.600 6L7 20.100a2.100 2.100 0 0 1-3-3l6.900-6.900a5 5 0 0 1 6-6.600L14 6.500l.6 2.900 2.900.6z"/>',
+ board:'<rect x="4" y="4.500" width="16" height="16.500" rx="1.500"/><path d="M9 3h6v3.500H9zM8 11h8M8 15.500h5"/>',
+ flag:'<path d="M5 21.500V3.500M5 4.500h13l-3 4 3 4H5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5.200l3.500 2"/>',
+ box:'<path d="M12 3l8.500 4.500v9L12 21l-8.500-4.500v-9zM3.500 7.500L12 12l8.500-4.500M12 12v9"/>',
+ store:'<path d="M4 10v10.500h16V10M3 9l2-5.500h14L21 9a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM9.500 20.500V15h5v5.500"/>',
+ partner:'<path d="M9.500 14.500l5-5M8 11l-2.500 2.500a3.600 3.600 0 0 0 5 5L13 16M11 8l2.500-2.500a3.600 3.600 0 0 1 5 5L16 13"/>',
+ dc:'<path d="M3 20.500V9l9-5 9 5v11.500M7 20.500V12h10v8.500M7 16h10"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="M8 12.300l2.800 2.800L16.200 9.500"/>',
+ help:'<path d="M4 4.500h16v12h-9L6.500 20.500v-4H4zM8 8.700h8M8 12.300h5"/>',
+ person:'<circle cx="12" cy="7.500" r="4"/><path d="M4 21c.5-4.500 3.500-7 8-7s7.500 2.500 8 7"/>',
+ warn:'<path d="M12 3.500L22 20.500H2zM12 10v5M12 17.700v.1"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11M3.500 6l1 1 2-2M3.500 12l1 1 2-2M3.500 18l1 1 2-2"/>'
+};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+const NAVI={home:'home',intake:'truck',parts:'part',tech:'wrench',board:'board',plan:'flag'};
+
+/* ---------- Views ---------- */
+const pct=m=>(m-OPEN)/(END-OPEN)*100;
+const seg=(a,b,c,t)=>b>a?`<div class="seg ${c}" style="left:${pct(a)}%;width:${pct(b)-pct(a)}%">${t}</div>`:'';
+function strip(){
+  const r=ready(),e=r?eta():null,open=gates().filter(g=>!g[1]).length;
+  let s=seg(540,560,'s-done','Intake')+seg(560,590,S.diag?'s-done':'s-wait','Diagnose');
+  if(S.loc){const a=arrive(S.loc);s+=seg(590,a,'s-part',a-590>45?'Part on the way':a-590>15?'Part':'');
+    const p=plan(); if(p) s+=seg(p.at,p.start,'s-wait','Wait')+seg(p.start,p.end,'s-fix','Repair')+seg(p.end,p.eta,'s-qc','Check');}
+  const sub=S.done?'Job closed. Times are simulated.':r?(e<=TARGET?`${dur(TARGET-e)||'0 min'} ahead of the 1:00 PM target`:`At risk: ${dur(e-TARGET)} past the target`):`${open} of 5 checks still open`;
+  return `<section class="strip" aria-label="Promise time"><div class="wrap"><div aria-live="polite">
+   <div class="lab">${S.done?'Truck ready at':'Time we can promise'}</div>
+   <div class="promise ${r?(late()?'late':''):'none'}">${r?clock(e):'No promise yet'}</div><div class="lab">${sub}</div></div>
+   <div style="min-width:0"><div class="gates">${gates().map(g=>`<span class="${g[1]?'on':''}"><i></i>${g[0]}${g[1]?'':' (open)'}</span>`).join('')}</div>
+   <div class="scroll"><div class="time"><div class="bar">${s}</div><div class="tgt" style="left:${pct(TARGET)}%"></div>
+   ${[540,600,660,720,840,900].map(m=>`<span class="tick" style="left:${pct(m)}%">${clock(m)}</span>`).join('')}<span class="tick t" style="left:${pct(TARGET)}%">Target ${clock(TARGET)}</span></div></div></div></div></section>`;
+}
+const head=(h,p)=>`<div class="top"><div><h1>${h}</h1><p>${p}</p></div></div>`;
+const next=(p,t)=>`<div class="end"><button class="btn" data-go="${p}">${t}</button></div>`;
+
+const V={
+home:()=>`<section class="hero"><div class="wrap"><h1>Know the truck, the part and the technician before you promise a time</h1>
+ <p>Follow one repair from the service counter to the bay. A 2017 F-150 is overheating, and the owner needs it back in four hours.</p>
+ <button class="btn" data-go="intake">Start with the truck</button></div></section>
+ <main class="wrap"><div class="panel">
+ ${[['Vehicles need to be fixed fast','Customers want a 3 to 4 hour turnaround.','The system gives a time only after five checks pass. It recalculates whenever the plan changes.','intake','See the vehicle step'],
+   ['Parts may not fit, or may not be here','The part on the shelf can be the wrong one.','Two checks: is it in this store, and does it fit? If it is not here, nearby stores, partners and the distribution center are ranked by speed.','parts','See the part step'],
+   ['Technicians have different experience','Newer staff need help they can trust.','The job goes to someone qualified. Answers come from approved articles, and the assistant says when it does not know.','tech','See the technician step']]
+  .map(x=>`<div class="prob"><div><span class="badge">${ic({intake:"clock",parts:"box",tech:"person"}[x[3]])}</span><h2>${x[0]}</h2><p>${x[1]}</p></div><div>${x[2]}</div><button class="btn sec" data-go="${x[3]}">${x[4]}</button></div>`).join('')}
+ </div></main>`,
+
+intake:()=>`<main class="wrap">${head('Confirm the vehicle and the problem','A wrong engine leads to a wrong part, and a wrong part costs the afternoon. Settle both first.')}
+ <div class="grid two"><div class="panel"><h2>${ic('truck')}Vehicle</h2><p>Job 1042, arrived 9:00 AM</p>
+ <dl><dt>Vehicle</dt><dd>2017 Ford F-150 XLT, 4WD</dd><dt>Mileage</dt><dd class="num">84,200</dd><dt>Engine</dt><dd>${S.engine||'<span class="chip warn">Not confirmed</span>'}</dd></dl>
+ <h3>Which engine is in the truck?</h3><p class="muted small">This model was sold with more than one. Check the label under the hood.</p>
+ <div class="choice">${['5.0L V8','3.5L V6'].map(e=>`<button data-act="engine" data-v="${e}" aria-pressed="${S.engine===e}">${e}</button>`).join('')}</div>
+ ${S.engine?`<div class="note ok">Engine confirmed. The part search now uses the ${S.engine}.</div>`:'<div class="note warn">Until the engine is known, no water pump can be cleared for this truck.</div>'}</div>
+ <div class="panel"><h2>${ic('warn')}Problem</h2><p>As the customer described it</p>
+ <dl><dt>Concern</dt><dd>Temperature gauge climbs in traffic. Coolant under the front of the truck.</dd><dt>Code</dt><dd>P0217, engine too hot</dd><dt>Likely repair</dt><dd>Replace water pump <span class="chip ${S.diag?'ok':'warn'}">${S.diag?'Confirmed':'Suspected'}</span></dd><dt>Labor</dt><dd>2 hr, plus a 20 min final check</dd></dl>
+ ${S.diag?'<div class="note ok">Dana Whitlock confirmed a leak at the pump with a pressure test.</div>':'<div class="note" style="margin-bottom:14px">A code and a symptom suggest a repair. A qualified technician has to confirm it.</div><button class="btn" data-act="diag">Record pressure test: pump is leaking</button>'}</div></div>
+ ${next('parts','Next: find the part')}</main>`,
+
+parts:()=>{
+ const x=PARTS.find(p=>p.sku===S.pick),f=fit(x),good=part(),mine=good&&good.sku===x.sku;
+ const [on,res,age]=STOCK[x.sku].maple,here=Math.max(0,on-res);
+ const all=sources(x.sku).filter(o=>o.atp>0),src=all.filter(o=>S.src==='all'||LOCS[o.l].type===S.src),top=src.find(o=>!o.stale);
+ const fits=S.ckFit&&f.c==='ok',can=fits&&S.diag&&!S.done,wrong=S.ckFit&&f.c==='bad';
+ const r=x.rule,mark=(ok,t)=>`<span class="chip ${ok===null?'warn':ok?'ok':'bad'}">${ok===null?'Not confirmed':ok?'Match':'No match'}</span> ${t}`;
+ const stock=!S.ckStock?`<p class="muted" style="margin-bottom:14px">Look up the shelf count at Maple Street.</p><button class="btn" data-act="ckStock">Check this store</button>`
+  :here?`<div class="note ok"><b>Yes, ${here} available here.</b> Counted ${age} min ago.</div>`
+  :`<div class="note warn"><b>No, not available here.</b> ${res?`${on} on hand, but held for another job.`:'None on the shelf.'} ${all.length&&!wrong?'See the fastest ways to get it below.':''}</div>`;
+ const fitCard=!S.ckFit?`<p class="muted" style="margin-bottom:14px">Compare the part with this truck: 2017 Ford F-150, ${S.engine||'engine not confirmed'}.</p><button class="btn" data-act="ckFit">Check the fit</button>`
+  :`<div class="note ${f.c==='none'?'':f.c}" style="margin-bottom:14px"><b>${{ok:'Yes, it fits.',bad:'No, it does not fit.',warn:'Not sure yet.',none:'No fit data.'}[f.c]}</b> ${f.why}</div>
+  ${r?`<dl style="margin:0"><dt>Model</dt><dd>${mark(r.model===VEH.model,r.model)}</dd><dt>Year</dt><dd>${mark(VEH.year>=r.from&&VEH.year<=r.to,`${r.from} to ${r.to}`)}</dd><dt>Engine</dt><dd>${mark(S.engine?r.engine===S.engine:null,r.engine)}</dd></dl>`:''}
+  ${f.c==='warn'?'<button class="link" data-go="intake">Confirm the engine</button>':''}
+  ${good&&!mine?`<button class="btn sm" style="margin-top:14px" data-act="pick" data-v="${good.sku}">Use ${good.sku}, which fits</button>`:''}`;
+ const types=[['all','All sources'],['store','Our stores'],['partner','Partner store'],['dc','Distribution center']];
+ const ways=!S.ckStock?'':wrong?`<div class="note bad">${here?`${x.sku} is on this shelf, but it is the wrong part for this truck.`:`${x.sku} is the wrong part for this truck, so there is no reason to order it.`}</div>`
+ :`<div class="panel"><h2>${ic('truck')}${here?`Where to get ${x.sku}`:`Fastest ways to get ${x.sku}`}</h2><p>Recent stock counts come first, then the shortest time to get the part here.</p>
+ <div class="choice">${types.map(t=>`<button data-act="src" data-v="${t[0]}" aria-pressed="${S.src===t[0]}">${t[0]==='all'?'':ic(t[0])+' '}${t[1]}</button>`).join('')}</div>
+ ${top?`<div class="note ok" style="margin-bottom:8px"><b>${S.src==='all'?'Fastest reliable option':'Fastest in this group'}: ${LOCS[top.l].name}.</b> ${dur(lead(top.l))}, here by ${clock(top.at)}.</div>`:''}
+ ${src.length?`<div class="scroll"><table><thead><tr><th>Source</th><th>Available</th><th>Last counted</th><th>Time to get it</th><th>How</th><th></th></tr></thead><tbody>
+ ${src.map(o=>{const L=LOCS[o.l],sel=mine&&S.loc===o.l,best=o===top;
+  const btn=sel?'<span class="chip ok">Reserved</span>':o.stale?'<button class="btn sec sm" data-act="call">Call to confirm</button>':`<button class="btn sm ${best?'':'sec'}" data-act="reserve" data-v="${o.l}" ${can?'':'disabled'}>Reserve</button>`;
+  return `<tr class="${best?'best':''}"><td>${ic(L.type)}<b>${L.name}</b><br><span class="muted small">${L.kind}${L.miles?`, ${L.miles} miles`:''}</span></td><td class="num">${o.atp}</td><td>${o.stale?'<span class="chip warn">26 hr ago</span>':o.age?dur(o.age)+' ago':'Just now'}</td><td class="num"><b>${dur(lead(o.l))}</b><br><span class="muted small">Here by ${clock(o.at)}</span></td><td>${S.delay===o.l?'Running 60 min late':o.stale?'Count is over a day old. Call before relying on it.':L.how}</td><td>${btn}</td></tr>`}).join('')}
+ </tbody></table></div>`:'<p class="muted">None available from this group. Try another source.</p>'}
+ ${!S.ckFit?'<div class="note warn" style="margin-top:12px">Check the fit before reserving this part.</div>':!fits?'<div class="note warn" style="margin-top:12px">This part cannot be reserved until the fit is confirmed.</div>':!S.diag?'<div class="note warn" style="margin-top:12px">Reserving opens once a technician confirms the diagnosis. <button class="link" data-go="intake">Go to the vehicle step</button></div>':''}</div>`;
+ return `<main class="wrap">${head('Is the part here, and does it fit?','Choose a part and run both checks. If it is not in this store, see the fastest way to get it.')}
+ <div class="stack"><div class="panel"><h2>${ic('part')}Choose a water pump</h2><div class="choice" style="margin-bottom:0">
+ ${PARTS.map(p=>`<button data-act="pick" data-v="${p.sku}" aria-pressed="${p.sku===x.sku}" style="text-align:left"><b>${p.sku}</b><br><span class="small">${p.name.replace('Water pump, ','')}</span></button>`).join('')}</div></div>
+ <div class="grid two"><div class="panel"><h2 style="margin-bottom:12px">${ic('store')}Is it in this store?</h2>${stock}</div><div class="panel"><h2 style="margin-bottom:12px">${ic('check')}Does it fit this truck?</h2>${fitCard}</div></div>
+ ${ways}</div>
+ ${next('tech','Next: assign a technician')}</main>`},
+
+tech:()=>{
+ const loc=S.loc||sources().find(o=>o.atp>0&&!o.stale)?.l;
+ const list=TECHS.map(t=>({t,ok:t.level>=2,p:loc&&t.level>=2?plan(loc,t.id):null})).sort((a,b)=>b.ok-a.ok||(a.p&&b.p?a.p.eta-b.p.eta:0));
+ return `<main class="wrap">${head('Match the technician, then back them up','The most senior person is not always the right choice. A qualified technician with good guidance can start sooner.')}
+ <div class="grid two"><div class="stack"><div class="panel"><h2>${ic('person')}Who should do this job?</h2><p>The system recommends. The shop manager decides.</p>
+ ${list.map((x,i)=>`<div class="tech"><h3>${x.t.name} ${i===0&&x.ok&&x.p?'<span class="chip ok">Recommended</span>':!x.ok?'<span class="chip bad">Not qualified</span>':''}</h3>
+ <div class="act">${S.tech===x.t.id?'<span class="chip ok">Assigned</span>':x.ok?`<button class="btn sm ${i?'sec':''}" data-act="assign" data-v="${x.t.id}" ${S.done?'disabled':''}>Assign</button>`:''}</div>
+ <p>${x.t.text}${x.p?` <b class="num">Done by ${clock(x.p.eta)}.</b>`:''}</p></div>`).join('')}
+ ${loc?'':'<div class="note warn">Finish times appear once a part is cleared for this truck.</div>'}</div>
+ <div class="panel"><h2>${ic('list')}Repair checklist</h2><p>The job cannot close until every item is checked.</p>
+ ${CHECKS.map((c,i)=>`<label class="check"><input type="checkbox" id="c${i}" data-check="${i}" ${S.checks[i]?'checked':''} ${ready()&&!S.done?'':'disabled'}><span>${c}</span></label>`).join('')}
+ ${ready()?'':'<p class="muted small">Opens when the part is reserved and a technician is assigned.</p>'}</div></div>
+ <div class="panel"><h2>${ic('help')}Ask about this repair</h2><p>Answers come only from approved shop articles.</p>
+ <div class="choice" style="margin-bottom:0">${['What should I check before replacing the pump?','Is it safe to open the cooling system now?','What torque do the pump bolts need?'].map(q=>`<button class="small" data-act="ask" data-v="${q}">${q}</button>`).join('')}</div>
+ <div class="chat" id="chat" aria-live="polite" tabindex="0" aria-label="Answers">${S.chat.length?S.chat.map(answer).join(''):'<p class="muted">Pick a question above or type your own. The torque question shows what happens when the articles have no answer.</p>'}</div>
+ <form class="ask" id="ask"><input id="qi" aria-label="Your question" placeholder="Ask about tools, safety or final checks" autocomplete="off" maxlength="200"><button class="btn">Ask</button></form></div></div>
+ ${next('board','Next: see the shop board')}</main>`},
+
+board:()=>{
+ const st=S.done?'Completed':!S.diag?'Waiting for diagnosis':!S.loc?'Waiting for parts':!S.tech?'Needs a technician':'Part reserved';
+ const all=[{id:1042,v:'2017 Ford F-150',op:'Water pump',st,who:S.tech?TECHS.find(t=>t.id===S.tech).name:'Unassigned',tgt:TARGET,eta:ready()?eta():null,mine:1,done:S.done},...JOBS];
+ const F={open:['Open jobs',j=>!j.done],risk:['At risk',j=>!j.done&&j.eta&&j.eta>j.tgt],parts:['Waiting for parts',j=>j.st==='Waiting for parts'],diag:['Waiting for diagnosis',j=>j.st==='Waiting for diagnosis']};
+ const show=S.filter?all.filter(F[S.filter][1]):all;
+ let test;
+ if(S.done) test='<div class="note ok">Job 1042 is closed. The part, the technician and every decision are on record.</div>';
+ else if(!ready()) test='<div class="note">Finish the five checks to test this plan. <button class="link" data-act="fill">Fill in all steps</button></div>';
+ else if(!S.delay) test='<p style="margin-bottom:14px">What happens if the part runs an hour late?</p><button class="btn" data-act="delay">Delay the part by 60 min</button>';
+ else if(late()){
+  const o=[];
+  sources().filter(s=>s.atp>0&&s.l!==S.loc).forEach(s=>o.push({e:plan(s.l,S.tech).eta,t:`${s.stale?'Call '+LOCS[s.l].name+' and switch':'Switch to '+LOCS[s.l].name}`,a:'switch',v:s.l}));
+  TECHS.filter(t=>t.level>=2&&t.id!==S.tech).forEach(t=>o.push({e:plan(S.loc,t.id).eta,t:`Give the job to ${t.name}`,a:'assign',v:t.id}));
+  o.sort((a,b)=>a.e-b.e);
+  test=`<div class="note warn">${S.delay===S.loc?`The part from ${LOCS[S.loc].name} is running an hour late. `:''}The truck would be ready at ${clock(eta())}.</div>
+  ${o.map((x,i)=>`<div class="opt"><div><b>${x.t}</b><br><span class="small ${x.e<=TARGET?'':'muted'}">Done by ${clock(x.e)}, ${x.e<=TARGET?'meets the target':'misses the target'}</span></div><button class="btn sm ${i?'sec':''}" data-act="${x.a}" data-v="${x.v}" aria-label="Use: ${x.t}">Use this</button></div>`).join('')}
+  <div class="opt"><div><b>Keep the plan and tell the customer</b><br><span class="small muted">New time: ${clock(eta())}</span></div>${S.told?'<span class="chip ok">Noted</span>':'<button class="btn sec sm" data-act="tell">Use this</button>'}</div>`;
+ } else test=`<div class="note ok">Back on track. The new plan finishes at ${clock(eta())}, and the 1:00 PM target holds.</div>`;
+ const can=ready()&&S.checks.every(Boolean);
+ return `<main class="wrap">${head('See trouble while there is still time to fix it','Every job shows its target, its current estimate and what it is waiting for.')}
+ <div class="stack"><div class="kpis">${Object.entries(F).map(([k,f])=>`<button data-act="filter" data-v="${k}" aria-pressed="${S.filter===k}"><b class="num">${all.filter(f[1]).length}</b>${f[0]}</button>`).join('')}</div>
+ <div class="panel"><h2>${ic('board')}Today’s jobs</h2><p>${S.filter?`Showing: ${F[S.filter][0].toLowerCase()}. <button class="link" data-act="filter" data-v="${S.filter}">Show all</button>`:'Select a number above to filter the list.'}</p>
+ <div class="scroll"><table><thead><tr><th>Job</th><th>Repair</th><th>Status</th><th>Technician</th><th>Target</th><th>Estimate</th><th>On time?</th></tr></thead><tbody>
+ ${show.map(j=>`<tr class="${j.mine?'mine':''}"><td class="num"><b>${j.id}</b></td><td>${j.v}<br><span class="muted small">${j.op}</span></td><td>${j.st}</td><td>${j.who}</td><td class="num">${clock(j.tgt)}</td><td class="num">${j.eta?clock(j.eta):'Not yet'}</td><td>${j.done?'<span class="chip ok">Done</span>':!j.eta?'<span class="chip">Checks open</span>':j.eta>j.tgt?`<span class="chip warn">At risk, ${dur(j.eta-j.tgt)}</span>`:'<span class="chip ok">On track</span>'}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">No jobs match this filter.</td></tr>'}</tbody></table></div></div>
+ <div class="grid two"><div class="stack"><div class="panel"><h2 style="margin-bottom:12px">${ic('clock')}Test the plan for job 1042</h2>${test}</div>
+ ${S.done?'':`<div class="panel"><h2 style="margin-bottom:12px">Close job 1042</h2><p style="margin-bottom:14px">${can?'All checks are complete.':`${S.checks.filter(Boolean).length} of 5 checklist items are done.`} ${can?'':'<button class="link" data-go="tech">Open the checklist</button>'}</p><button class="btn" data-act="close" ${can?'':'disabled'}>Close the job</button></div>`}</div>
+ <div class="panel"><h2>${ic('list')}Decision record</h2><p>Who did what on job 1042, newest first</p><ul class="log" tabindex="0" aria-label="Decision record">${S.log.map(l=>`<li><span class="muted num">${clock(l[0])}</span><span>${l[1]}</span></li>`).join('')}</ul></div></div></div>
+ ${next('plan','Next: how I would deliver this')}</main>`},
+
+plan:()=>`<main class="wrap">${head('How I would deliver this','Start with three stores and two types of repair. Prove it saves time, then expand.')}
+ <div class="stack"><div class="panel"><h2 style="margin-bottom:16px">${ic('flag')}Proposed 90-day pilot</h2><div class="phases">
+ <div><h3>Days 1 to 30: measure</h3><p>Work alongside counter staff and technicians. Record today’s wrong-part and turnaround numbers. Agree on who owns each data source.</p><p><b>Move on when:</b> baselines are signed off and catalog and stock data can be read.</p></div>
+ <div><h3>Days 31 to 60: run it quietly</h3><p>Run the fit check and time estimate in the background at three stores. Compare them with what staff actually decide.</p><p><b>Move on when:</b> no wrong part is marked as a fit, and parts specialists trust the reasons shown.</p></div>
+ <div><h3>Days 61 to 90: go live</h3><p>Staff use it for cooling and brake jobs. Review misses every week with store managers.</p><p><b>Expand when:</b> results beat the baseline and staff ask to keep it.</p></div></div></div>
+ <div class="grid two"><div class="panel"><h2>${ic('person')}Who makes each decision</h2><p>AI helps people find answers. It does not decide what fits.</p>
+ <div class="scroll"><table style="min-width:0"><thead><tr><th>Question</th><th>Decided by</th></tr></thead><tbody>
+ <tr><td>Does this part fit?</td><td><b>Catalog rules.</b> Same input, same answer, with a reason.</td></tr>
+ <tr><td>Where should it come from?</td><td><b>Ranking rules</b> on live stock. Old counts need a call.</td></tr>
+ <tr><td>How do I do this repair?</td><td><b>AI search</b> over approved articles, with the source shown.</td></tr>
+ <tr><td>Who does it, and is it safe?</td><td><b>People.</b> The manager assigns and a qualified technician signs off.</td></tr></tbody></table></div></div>
+ <div class="panel"><h2>${ic('check')}How we would know it works</h2><p>Targets are set after the first 30 days, from real baselines.</p>
+ <div class="scroll"><table style="min-width:0"><thead><tr><th>Problem</th><th>Measure</th></tr></thead><tbody>
+ <tr><td>Fix vehicles faster</td><td>Share of jobs finished by the promised time</td></tr>
+ <tr><td>Get the right part</td><td>Returns caused by wrong fit, and minutes from request to reserved part</td></tr>
+ <tr><td>Support technicians</td><td>Repeat repairs, and questions the articles could not answer</td></tr>
+ <tr><td>Staff trust</td><td>How often staff override a recommendation, and why</td></tr></tbody></table></div></div></div>
+ <div class="panel"><h2>${ic('warn')}Main risks, and what I would do first</h2><p>The software is the easier part. Data and adoption decide whether this works.</p>
+ <div class="scroll"><table><thead><tr><th>Risk</th><th>First move</th></tr></thead><tbody>
+ <tr><td><b>Stock counts are wrong</b></td><td>Show the age of every count, require a call on old ones, and report mismatches back to the store.</td></tr>
+ <tr><td><b>Catalog data has gaps</b></td><td>Show “No fit data” instead of guessing. Send gaps to the catalog team, most requested first.</td></tr>
+ <tr><td><b>Counter staff see it as extra work</b></td><td>Build it into the point-of-sale screen they already use. Put two store leads on the design team.</td></tr>
+ <tr><td><b>A store loses its connection</b></td><td>Keep the counter working with the last saved catalog and stock, clearly marked with its age.</td></tr></tbody></table></div></div></div></main>`
+};
+
+/* ---------- Assistant: keyword lookup over approved articles ---------- */
+function lookup(q){
+  const s=q.toLowerCase();
+  if(/torque|ft-?lb|newton|\bnm\b|how tight|capacity|quart|gallon|liter|wiring/.test(s)) return {q,no:'spec'};
+  const hit=KB.map(a=>({a,n:a.k.filter(k=>s.includes(k)).length+(a.safe&&/safe|hot|burn/.test(s)?2:0)})).sort((x,y)=>y.n-x.n)[0];
+  return hit.n?{q,a:hit.a}:{q,no:'none'};
+}
+function answer(m){
+  let b;
+  if(m.no) b=`<b>${m.no==='spec'?'The approved articles do not give this value.':'I could not find this in the approved articles.'}</b><p>${m.no==='spec'?'Use the service manual for this exact engine. A guess here could damage the engine or hurt someone.':'Check the service manual or ask the shop lead.'}</p>
+   <div style="margin-top:10px">${S.esc?'<span class="chip ok">Sent to Dana Whitlock, shop lead</span>':'<button class="btn sec sm" data-act="esc">Ask Dana Whitlock, shop lead</button>'}</div>`;
+  else b=`${m.a.safe?'<div class="note warn" style="margin-bottom:10px">Safety: stop and get the shop lead if you are not sure the system is cool.</div>':''}<ul>${m.a.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="src">Source: ${m.a.t}. ${m.a.s}. Reviewed ${m.a.d}. Sample article.</div>`;
+  return `<div class="q">${esc(m.q)}</div><div class="a">${b}</div>`;
+}
+function ask(q){q=q.trim();if(!q)return;const r=lookup(q);S.chat.push(r);log(`Question asked: “${esc(q)}” ${r.a?'Answered from '+r.a.t+'.':'No approved answer.'}`);render();const c=document.getElementById('chat');c.scrollTop=c.scrollHeight-c.lastElementChild.offsetHeight-60;}
+
+/* ---------- Actions ---------- */
+const A={
+ engine(v){if(S.engine===v||S.done)return;S.engine=v;S.loc=null;S.tech=null;S.delay=null;S.called=false;S.told=false;S.checks=CHECKS.map(()=>false);log(`Engine confirmed as ${v}`)},
+ diag(){S.diag=true;log('Dana Whitlock confirmed the water pump leak')},
+ call(){S.called=true;log('Westgate confirmed 1 pump on the shelf by phone')},
+ pick(v){if(S.pick===v)return;S.pick=v;S.ckStock=S.ckFit=false;S.src='all'},
+ src(v){S.src=v},
+ ckStock(){S.ckStock=true;const [on,res]=STOCK[S.pick].maple;log(`${S.pick} stock checked: ${Math.max(0,on-res)} available in this store`)},
+ ckFit(){S.ckFit=true;log(`${S.pick} fit checked: ${fit(PARTS.find(p=>p.sku===S.pick)).label.toLowerCase()}`)},
+ reserve(v){if(!S.diag||!part())return;S.loc=v;S.told=false;log(`${part().sku} reserved at ${LOCS[v].name}`)},
+ assign(v){S.tech=v;S.told=false;log(`Shop manager assigned ${TECHS.find(t=>t.id===v).name}`)},
+ delay(){S.delay=S.loc;log(`Part from ${LOCS[S.loc].name} is running 60 min late`)},
+ switch(v){if(v==='west'&&!S.called)A.call();A.reserve(v)},
+ tell(){S.told=true;log(`Customer to be told the new time, ${clock(eta())}`)},
+ esc(){S.esc=true;log('Question sent to Dana Whitlock, shop lead')},
+ filter(v){S.filter=S.filter===v?null:v},
+ close(){if(!ready()||!S.checks.every(Boolean))return;S.done=true;log('Final check passed. Job closed.')},
+ ask(v){ask(v)},
+ fill(){if(S.done)return;if(!S.engine)A.engine('5.0L V8');if(!S.diag)A.diag();A.pick(part().sku);if(!S.ckStock)A.ckStock();if(!S.ckFit)A.ckFit();if(!S.loc)A.reserve(sources().find(o=>o.atp>0&&!o.stale).l);if(!S.tech)A.assign('luis');if(page==='home')go('board')},
+ reset(){S=fresh();go('home')}
+};
+function render(){
+  const f=document.activeElement,key=f&&f.id?'#'+f.id:f&&f.dataset&&f.dataset.act?`[data-act="${f.dataset.act}"][data-v="${f.dataset.v||''}"]`:null;
+  document.getElementById('nav').innerHTML=PAGES.map(p=>`<button data-go="${p[0]}" ${p[0]===page?'aria-current="page"':''}>${ic(NAVI[p[0]])}${p[1]}</button>`).join('');
+  document.getElementById('ctxStore').innerHTML=`${ic('store')}<span>Your store<b>Maple Street</b></span>`;
+  document.getElementById('ctxCar').innerHTML=`${ic('truck')}<span>Vehicle<b>2017 Ford F-150${S.engine?', '+S.engine:''}</b></span>`;
+  document.getElementById('strip').innerHTML=['home','plan'].includes(page)?'':strip();
+  document.getElementById('view').innerHTML=V[page]();
+  if(key){const e=document.querySelector(key);if(e)e.focus({preventScroll:true})}
+}
+function go(p){page=V[p]?p:'home';if(location.hash!=='#'+page)history.pushState(null,'','#'+page);render();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.go)go(b.dataset.go);
+  else if(b.dataset.act){A[b.dataset.act](b.dataset.v);if(b.dataset.act!=='ask')render()}
+});
+document.addEventListener('change',e=>{if(e.target.dataset.check!==undefined){const i=+e.target.dataset.check;S.checks[i]=e.target.checked;const p=plan();S.log.unshift([[p.start,p.start+15,p.start+25,p.end-10,p.eta-5][i],`${e.target.checked?'Checked':'Unchecked'}: ${CHECKS[i]}`]);render()}});
+document.addEventListener('submit',e=>{if(e.target.id==='ask'){e.preventDefault();ask(document.getElementById('qi').value)}});
+window.addEventListener('popstate',()=>{page=V[location.hash.slice(1)]?location.hash.slice(1):'home';render()});
+page=V[location.hash.slice(1)]?location.hash.slice(1):'home';render();
+</script>
+</body>
+</html>
